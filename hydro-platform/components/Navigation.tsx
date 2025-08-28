@@ -12,12 +12,14 @@ import {
   GlobeAltIcon,
   ChartBarIcon,
   BookOpenIcon,
+  AcademicCapIcon,
   WaveIcon 
 } from '@heroicons/react/24/outline';
 
 const navigation = [
   { name: 'Home', href: '/', icon: HomeIcon },
   { name: 'Registry', href: '/registry', icon: GlobeAltIcon },
+  { name: 'Learn', href: '/learn', icon: AcademicCapIcon },
   { name: 'Analytics', href: '/analytics', icon: ChartBarIcon },
   { name: 'Docs', href: '/docs', icon: BookOpenIcon },
 ];
