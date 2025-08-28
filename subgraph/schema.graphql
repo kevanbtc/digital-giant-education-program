@@ -1,0 +1,329 @@
+# Institutional-Grade Energy Derivatives Schema
+# Designed for regulatory compliance and real-time risk monitoring
+
+type CfDContract @entity {
+  id: ID! # tokenId
+  cfDType: CfDType!
+  underlying: String! # "PJM_DA", "ERCOT_RT", "CAISO_SP15", etc.
+  strikePrice: BigDecimal!
+  notional: BigInt!
+  longParty: Bytes!
+  shortParty: Bytes!
+  initialMargin: BigDecimal!
+  maintenanceMargin: BigDecimal!
+  mtmValue: BigDecimal!
+  status: PositionStatus!
+  maturityDate: BigInt!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+  
+  # Relationships
+  marginAccounts: [MarginAccount!]! @derivedFrom(field: "cfDContract")
+  priceUpdates: [PriceUpdate!]! @derivedFrom(field: "underlying")
+  settlements: [Settlement!]! @derivedFrom(field: "cfDContract")
+  liquidations: [Liquidation!]! @derivedFrom(field: "cfDContract")
+}
+
+enum CfDType {
+  POWER_FORWARD
+  POWER_SWAP
+  CARBON_FORWARD
+  REC_FORWARD
+  WEATHER_DERIVATIVE
+}
+
+enum PositionStatus {
+  ACTIVE
+  MARGIN_CALL
+  LIQUIDATED
+  SETTLED
+}
+
+type MarginAccount @entity {
+  id: ID! # tokenId-party
+  cfDContract: CfDContract!
+  party: Bytes!
+  initialDeposit: BigDecimal!
+  variationMargin: BigDecimal!
+  unrealizedPnL: BigDecimal!
+  marginCallAmount: BigDecimal!
+  marginCallActive: Boolean!
+  marginCallDeadline: BigInt!
+  lastUpdate: BigInt!
+}
+
+type PriceUpdate @entity {
+  id: ID! # underlying-timestamp
+  underlying: String!
+  price: BigDecimal!
+  timestamp: BigInt!
+  oracle: Bytes!
+  blockNumber: BigInt!
+  
+  # Regulatory metadata
+  source: String!
+  confidence: BigDecimal
+  volatility: BigDecimal
+}
+
+type Settlement @entity {
+  id: ID! # tokenId-settlement
+  cfDContract: CfDContract!
+  settlementPrice: BigDecimal!
+  longPnL: BigDecimal!
+  shortPnL: BigDecimal!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+}
+
+type Liquidation @entity {
+  id: ID! # tokenId-party-timestamp
+  cfDContract: CfDContract!
+  liquidatedParty: Bytes!
+  liquidator: Bytes!
+  penaltyFee: BigDecimal!
+  timestamp: BigInt!
+  reason: String!
+}
+
+# Vault Management Entities
+type UserCollateral @entity {
+  id: ID! # user address
+  user: Bytes!
+  totalDeposited: BigDecimal!
+  availableBalance: BigDecimal!
+  lockedBalance: BigDecimal!
+  pendingWithdraw: BigDecimal!
+  emergencyExit: Boolean!
+  lastUpdate: BigInt!
+  
+  # Relationships
+  positions: [MarginAccount!]! @derivedFrom(field: "party")
+  deposits: [CollateralDeposit!]! @derivedFrom(field: "user")
+  withdrawals: [CollateralWithdrawal!]! @derivedFrom(field: "user")
+}
+
+type CollateralDeposit @entity {
+  id: ID! # txHash-logIndex
+  user: Bytes!
+  amount: BigDecimal!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  transactionHash: Bytes!
+}
+
+type CollateralWithdrawal @entity {
+  id: ID! # txHash-logIndex
+  user: Bytes!
+  amount: BigDecimal!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  transactionHash: Bytes!
+  emergencyWithdraw: Boolean!
+}
+
+type VaultMetrics @entity {
+  id: ID! # "VAULT_METRICS"
+  totalCollateralLocked: BigDecimal!
+  totalAvailableCollateral: BigDecimal!
+  totalPendingWithdrawals: BigDecimal!
+  totalLiquidationPenalties: BigDecimal!
+  utilizationRatio: BigDecimal!
+  lastUpdate: BigInt!
+}
+
+# Carbon Credits and REC Entities
+type CarbonCredit @entity {
+  id: ID! # tokenId
+  registry: CarbonRegistry!
+  creditType: CreditType!
+  vintage: Int!
+  phase: Int!
+  projectId: String
+  methodology: String
+  issuanceDate: BigInt!
+  totalSupply: BigDecimal!
+  retiredAmount: BigDecimal!
+  circulatingSupply: BigDecimal!
+  ipfsCID: String
+  
+  # Compliance tracking
+  isValidForCompliance: Boolean!
+  expirationDate: BigInt
+  
+  # Relationships
+  retirements: [CarbonRetirement!]! @derivedFrom(field: "carbonCredit")
+  bundles: [OffsetBundle!]! @derivedFrom(field: "carbonCredits")
+}
+
+enum CarbonRegistry {
+  EU_ETS
+  CALIFORNIA_CAT
+  RGGI
+  VERRA_VCS
+  GOLD_STANDARD
+  CDM
+  VOLUNTARY
+}
+
+enum CreditType {
+  ALLOWANCE
+  OFFSET
+  REMOVAL
+  AVOIDANCE
+  REDUCTION
+}
+
+type CarbonRetirement @entity {
+  id: ID! # retirementId
+  carbonCredit: CarbonCredit!
+  retiree: Bytes!
+  beneficiary: Bytes
+  amount: BigDecimal!
+  purpose: String!
+  certificateCID: String!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+}
+
+type OffsetBundle @entity {
+  id: ID! # bundleId
+  beneficiary: Bytes!
+  purpose: String!
+  totalRECMWh: BigDecimal!
+  totalCarbonTCO2e: BigDecimal!
+  ipfsProof: String!
+  retired: Boolean!
+  timestamp: BigInt!
+  
+  # Relationships - simplified for now
+  carbonCredits: [String!]! # Array of carbon credit IDs
+  recCredits: [String!]! # Array of REC credit IDs
+}
+
+type CorporateOffset @entity {
+  id: ID! # corporation-bundleId
+  corporation: Bytes!
+  bundle: OffsetBundle!
+  totalTCO2e: BigDecimal!
+  purpose: String!
+  timestamp: BigInt!
+}
+
+type EmissionFactor @entity {
+  id: ID! # region
+  region: String!
+  gCO2PerMWh: BigDecimal!
+  isActive: Boolean!
+  lastUpdated: BigInt!
+}
+
+# Regulatory and Compliance Entities
+type RegulatoryReport @entity {
+  id: ID! # reportType-date
+  reportType: ReportType!
+  reportingPeriod: String! # "2024-Q1", "2024-01", etc.
+  generatedAt: BigInt!
+  totalPositions: Int!
+  totalNotional: BigDecimal!
+  totalMarginLocked: BigDecimal!
+  averageUtilization: BigDecimal!
+  
+  # Risk metrics
+  valueAtRisk95: BigDecimal
+  valueAtRisk99: BigDecimal
+  expectedShortfall: BigDecimal
+  maximumDrawdown: BigDecimal
+  
+  # Compliance metrics
+  complianceViolations: Int!
+  marginCallsIssued: Int!
+  liquidationsExecuted: Int!
+  
+  # ESG metrics
+  totalCarbonOffsetsRetired: BigDecimal
+  totalRECsTraded: BigDecimal
+  corporateParticipants: Int!
+}
+
+enum ReportType {
+  DAILY_RISK
+  WEEKLY_POSITION
+  MONTHLY_COMPLIANCE
+  QUARTERLY_ESG
+  ANNUAL_SUMMARY
+  REGULATORY_FILING
+}
+
+type ComplianceMetrics @entity {
+  id: ID! # "COMPLIANCE_METRICS"
+  totalApprovedUsers: Int!
+  totalInstitutionalUsers: Int!
+  sanctionedUsers: Int!
+  averageComplianceLevel: BigDecimal!
+  kycExpirationAlerts: Int!
+  lastUpdate: BigInt!
+}
+
+# System-wide Analytics
+type DailyMetrics @entity {
+  id: ID! # date (YYYY-MM-DD)
+  date: String!
+  totalTradingVolume: BigDecimal!
+  totalNotionalValue: BigDecimal!
+  averageStrikePrice: BigDecimal!
+  totalMarginCalls: Int!
+  totalLiquidations: Int!
+  totalSettlements: Int!
+  newPositionsCreated: Int!
+  activePositions: Int!
+  
+  # Carbon metrics
+  carbonCreditsTraded: BigDecimal!
+  carbonCreditsRetired: BigDecimal!
+  offsetBundlesCreated: Int!
+  
+  # Vault metrics
+  totalDeposits: BigDecimal!
+  totalWithdrawals: BigDecimal!
+  vaultUtilization: BigDecimal!
+}
+
+# ISO 20022 Event Mapping for Regulatory Export
+type ISO20022Event @entity {
+  id: ID! # txHash-logIndex-messageType
+  messageType: String! # "pacs.008", "camt.056", etc.
+  eventType: String! # Contract creation, settlement, etc.
+  contractId: String
+  counterpartyA: String
+  counterpartyB: String
+  notionalAmount: BigDecimal
+  currency: String! # "USD", "EUR", "tCO2e", "MWh"
+  eventTimestamp: BigInt!
+  reportingTimestamp: BigInt!
+  regulatoryReportingCode: String
+  
+  # Event payload (JSON)
+  eventData: String!
+  
+  # Regulatory metadata
+  jurisdictionCode: String!
+  reportingEntity: String!
+  messageStatus: String! # "PENDING", "SENT", "ACKNOWLEDGED", "FAILED"
+}
+
+# Global statistics for dashboard
+type GlobalStats @entity {
+  id: ID! # "GLOBAL_STATS"
+  totalCfDContracts: Int!
+  totalActivePositions: Int!
+  totalNotionalValue: BigDecimal!
+  totalMarginLocked: BigDecimal!
+  totalCarbonCreditsIssued: BigDecimal!
+  totalCarbonCreditsRetired: BigDecimal!
+  totalRECsIssued: BigDecimal!
+  totalUsers: Int!
+  averagePositionSize: BigDecimal!
+  systemUtilization: BigDecimal!
+  lastUpdate: BigInt!
+}

@@ -1,0 +1,131 @@
+specVersion: 0.0.5
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: CfDEngine
+    network: polygon-amoy
+    source:
+      address: "0x0000000000000000000000000000000000000000" # Will be populated during deployment
+      abi: CfDEngine
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - CfDContract
+        - MarginAccount
+        - PriceUpdate
+        - Settlement
+        - Liquidation
+      abis:
+        - name: CfDEngine
+          file: ./abis/CfDEngine.json
+        - name: CollateralVaultV5
+          file: ./abis/CollateralVaultV5.json
+      eventHandlers:
+        - event: CfDCreated(indexed uint256,indexed bytes32,indexed address,address,uint256,uint256,uint256)
+          handler: handleCfDCreated
+        - event: MarkToMarketExecuted(indexed uint256,int256,int256,uint256)
+          handler: handleMarkToMarket
+        - event: MarginCallIssued(indexed uint256,indexed address,uint256,uint256,uint256)
+          handler: handleMarginCall
+        - event: PositionLiquidated(indexed uint256,indexed address,uint256,uint256)
+          handler: handleLiquidation
+        - event: PositionSettled(indexed uint256,int256,address,address,uint256)
+          handler: handleSettlement
+        - event: PriceUpdated(indexed bytes32,uint256,uint256,address)
+          handler: handlePriceUpdate
+      file: ./src/cfd-engine.ts
+
+  - kind: ethereum
+    name: CollateralVaultV5
+    network: polygon-amoy
+    source:
+      address: "0x0000000000000000000000000000000000000000" # Will be populated during deployment
+      abi: CollateralVaultV5
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - UserCollateral
+        - LiquidationEvent
+        - VaultMetrics
+      abis:
+        - name: CollateralVaultV5
+          file: ./abis/CollateralVaultV5.json
+      eventHandlers:
+        - event: CollateralDeposited(indexed address,uint256,uint256)
+          handler: handleCollateralDeposited
+        - event: CollateralWithdrawn(indexed address,uint256,uint256)
+          handler: handleCollateralWithdrawn
+        - event: CollateralLocked(indexed address,indexed bytes32,uint256)
+          handler: handleCollateralLocked
+        - event: CollateralUnlocked(indexed address,indexed bytes32,uint256)
+          handler: handleCollateralUnlocked
+        - event: LiquidationTriggered(indexed address,indexed address,uint256)
+          handler: handleLiquidationTriggered
+        - event: VaultMetricsUpdated(uint256,uint256)
+          handler: handleVaultMetricsUpdated
+      file: ./src/collateral-vault.ts
+
+  - kind: ethereum
+    name: CarbonAllowance1155
+    network: polygon-amoy
+    source:
+      address: "0x0000000000000000000000000000000000000000" # Will be populated during deployment
+      abi: CarbonAllowance1155
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - CarbonCredit
+        - CarbonRetirement
+        - CompliancePeriod
+      abis:
+        - name: CarbonAllowance1155
+          file: ./abis/CarbonAllowance1155.json
+      eventHandlers:
+        - event: CarbonMinted(indexed uint256,indexed address,uint256,indexed uint8,uint8,uint16,bytes32)
+          handler: handleCarbonMinted
+        - event: CarbonRetired(indexed uint256,indexed address,uint256,indexed bytes32,string,bytes)
+          handler: handleCarbonRetired
+        - event: CompliancePeriodUpdated(indexed uint8,uint256,uint256)
+          handler: handleCompliancePeriodUpdated
+      file: ./src/carbon-credits.ts
+
+  - kind: ethereum
+    name: CarbonOffsetBridge
+    network: polygon-amoy
+    source:
+      address: "0x0000000000000000000000000000000000000000" # Will be populated during deployment
+      abi: CarbonOffsetBridge
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - OffsetBundle
+        - CorporateOffset
+        - EmissionFactor
+      abis:
+        - name: CarbonOffsetBridge
+          file: ./abis/CarbonOffsetBridge.json
+      eventHandlers:
+        - event: BundleCreated(indexed uint256,indexed address,uint256,uint256,string)
+          handler: handleBundleCreated
+        - event: BundleRetired(indexed uint256,indexed address,uint256,string)
+          handler: handleBundleRetired
+        - event: EmissionFactorUpdated(indexed bytes32,uint256,uint256)
+          handler: handleEmissionFactorUpdated
+        - event: CorporateOffsetClaimed(indexed address,indexed uint256,uint256,string)
+          handler: handleCorporateOffsetClaimed
+      file: ./src/carbon-bridge.ts
+
+templates: []
