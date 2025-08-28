@@ -1,0 +1,42 @@
+{
+  "name": "hydro-platform",
+  "version": "1.0.0",
+  "description": "3D Interactive Water Rights Platform with AI Assistant",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3005",
+    "build": "next build",
+    "start": "next start -p 3005",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@heroicons/react": "^2.0.18",
+    "@pinata/sdk": "^2.1.0",
+    "@rainbow-me/rainbowkit": "^1.3.0",
+    "@react-three/drei": "^9.88.13",
+    "@react-three/fiber": "^8.15.11",
+    "autoprefixer": "^10.4.16",
+    "framer-motion": "^10.16.4",
+    "lucide-react": "^0.292.0",
+    "next": "14.0.3",
+    "openai": "^4.20.1",
+    "pinata-web3": "^0.4.0",
+    "postcss": "^8.4.31",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwindcss": "^3.3.0",
+    "three": "^0.158.0",
+    "viem": "^1.19.0",
+    "wagmi": "^1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.10",
+    "@types/react": "19.1.12",
+    "@types/react-dom": "^18.2.15",
+    "@types/three": "^0.158.0",
+    "eslint": "^8.53.0",
+    "eslint-config-next": "14.0.3",
+    "typescript": "^5.2.2"
+  }
+}
