@@ -1,0 +1,133 @@
+{
+  "version": "1.0.0",
+  "effectiveDate": "2025-08-28T00:00:00Z",
+  "policyHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "jurisdictions": ["US-ALL", "EU-ALL", "UK", "CA", "AU"],
+  "complianceFramework": {
+    "kyc": {
+      "provider": "ComplyXYZ",
+      "pepSanctionsScreening": true,
+      "retentionDays": 3650,
+      "tierRequirements": {
+        "BASIC": ["identity_verification", "address_verification"],
+        "ENHANCED": ["source_of_funds", "pep_screening", "adverse_media"],
+        "INSTITUTIONAL": ["enhanced_due_diligence", "beneficial_ownership", "compliance_officer_approval"]
+      }
+    },
+    "aml": {
+      "sourceOfFundsRequired": true,
+      "suspiciousActivityReporting": true,
+      "travelRuleThresholdUSD": 3000,
+      "recordKeepingDays": 2555
+    },
+    "sanctions": {
+      "ofacScreening": true,
+      "euSanctionsScreening": true,
+      "unSanctionsScreening": true,
+      "pepScreening": true,
+      "adverseMediaMonitoring": true
+    }
+  },
+  "waterRightsCompliance": {
+    "federalCompliance": {
+      "cleanWaterAct": true,
+      "safeDrinkingWaterAct": true,
+      "nationalEnvironmentalPolicyAct": true,
+      "endangeredSpeciesAct": true
+    },
+    "stateCompliance": {
+      "priorAppropriationStates": ["CO", "WY", "UT", "NV", "ID", "MT", "NM", "AZ", "ND", "SD", "NE", "KS", "OK", "TX", "WA", "OR", "CA", "AK", "HI"],
+      "riparianStates": ["ME", "NH", "VT", "MA", "RI", "CT", "NY", "NJ", "PA", "DE", "MD", "VA", "WV", "NC", "SC", "GA", "FL", "AL", "MS", "TN", "KY", "OH", "IN", "IL", "MI", "WI", "MN", "IA", "MO", "AR", "LA"],
+      "hybridStates": ["CA", "TX", "FL", "NV", "OR", "WA"]
+    },
+    "waterRightsTypes": {
+      "springSource": {
+        "tier": 5,
+        "price": "500000000000000000000000",
+        "requiredDocs": ["source_survey", "quality_analysis", "flow_study", "environmental_impact"],
+        "complianceLevel": "INSTITUTIONAL"
+      },
+      "surfaceWater": {
+        "tier": 4,
+        "price": "250000000000000000000000",
+        "requiredDocs": ["water_permit", "priority_certificate", "usage_plan"],
+        "complianceLevel": "INSTITUTIONAL"
+      },
+      "groundwater": {
+        "tier": 3,
+        "price": "100000000000000000000000",
+        "requiredDocs": ["well_permit", "sustainability_study", "extraction_plan"],
+        "complianceLevel": "ENHANCED"
+      },
+      "treatmentFacility": {
+        "tier": 2,
+        "price": "50000000000000000000000",
+        "requiredDocs": ["facility_certification", "treatment_processes", "quality_assurance"],
+        "complianceLevel": "ENHANCED"
+      },
+      "distribution": {
+        "tier": 1,
+        "price": "25000000000000000000000",
+        "requiredDocs": ["distribution_license", "network_map", "service_area"],
+        "complianceLevel": "BASIC"
+      },
+      "research": {
+        "tier": 0,
+        "price": "10000000000000000000000",
+        "requiredDocs": ["research_permit", "data_collection_plan"],
+        "complianceLevel": "BASIC"
+      }
+    }
+  },
+  "restrictedLabels": [
+    "gov", "government", "federal", "state", "county", "city", "municipal",
+    "epa", "usgs", "dep", "water-authority", "utility", "public",
+    "admin", "root", "www", "mail", "ftp", "api", "app",
+    "test", "dev", "staging", "prod", "secure", "private",
+    "official", "legal", "trademark", "copyright"
+  ],
+  "sunrise": {
+    "phase": "TRADEMARK_HOLDERS",
+    "start": "2025-09-01T00:00:00Z",
+    "end": "2025-10-01T00:00:00Z",
+    "eligibleParties": ["government", "utility", "trademark_holder", "water_authority"]
+  },
+  "transferRules": {
+    "premiumTiersRequireKyc": true,
+    "institutionalTransferApproval": true,
+    "travelRuleThresholdUSD": 3000,
+    "crossBorderReporting": true,
+    "sanctionsCheckRequired": true
+  },
+  "privacy": {
+    "piiEncryptedAtRest": true,
+    "gdprCompliant": true,
+    "ccpaCompliant": true,
+    "dataProcessor": "US/EU compliant",
+    "dataRetentionDays": 2555,
+    "rightToErasure": true
+  },
+  "technicalCompliance": {
+    "smartContractAudits": ["consensys", "trail_of_bits"],
+    "oracleRedundancy": true,
+    "circuitBreakers": true,
+    "emergencyPause": true,
+    "multisigGovernance": true,
+    "timelockDelay": 172800
+  },
+  "rwaFramework": {
+    "iso20022Compliance": true,
+    "baselIIICompliance": true,
+    "fatfCompliance": true,
+    "micaCompliance": true,
+    "proofOfReserve": true,
+    "chainlinkIntegration": true
+  },
+  "disputeResolution": {
+    "udrpStyle": true,
+    "arbitrationProvider": "Water Rights Arbitration Panel",
+    "appealProcess": true,
+    "emergencyRelief": true,
+    "evidenceStandards": "clear_and_convincing"
+  }
+}

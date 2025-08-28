@@ -1,0 +1,136 @@
+name: Smart Contracts CI/CD
+on: 
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test-contracts:
+    name: Test Smart Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with: 
+          node-version: 20
+          cache: npm
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Compile contracts
+        run: npx hardhat compile
+        
+      - name: Run tests
+        run: npx hardhat test
+        
+      - name: Generate coverage report
+        run: npx hardhat coverage
+        
+      - name: Static analysis with Slither
+        uses: crytic/slither-action@v0.3.0
+        id: slither
+        continue-on-error: true
+        with:
+          sarif: results.sarif
+          
+      - name: Upload SARIF file
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: ${{ steps.slither.outputs.sarif }}
+          
+  security-audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js  
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Run Mythril analysis
+        uses: consensys/mythril-action@v1
+        continue-on-error: true
+        with:
+          file: contracts/
+          
+      - name: Run Semgrep security scan
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: auto
+          
+  deploy-testnet:
+    name: Deploy to Testnet
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/develop'
+    needs: [test-contracts]
+    environment: testnet
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Deploy to Mumbai testnet
+        run: npx hardhat hydro:deploy --network mumbai --verify true
+        env:
+          PRIVATE_KEY: ${{ secrets.TESTNET_PRIVATE_KEY }}
+          POLYGONSCAN_API_KEY: ${{ secrets.POLYGONSCAN_API_KEY }}
+          PINATA_JWT: ${{ secrets.PINATA_JWT }}
+          
+  deploy-mainnet:
+    name: Deploy to Mainnet
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [test-contracts, security-audit]
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          
+      - name: Install dependencies  
+        run: npm ci
+        
+      - name: Deploy to Polygon mainnet
+        run: npx hardhat hydro:deploy --network polygon --verify true
+        env:
+          PRIVATE_KEY: ${{ secrets.MAINNET_PRIVATE_KEY }}
+          POLYGONSCAN_API_KEY: ${{ secrets.POLYGONSCAN_API_KEY }}
+          PINATA_JWT: ${{ secrets.PINATA_JWT }}
+          
+      - name: Anchor policy pack
+        run: npx hardhat run scripts/anchor-policy-pack.mjs --network polygon
+        env:
+          PRIVATE_KEY: ${{ secrets.MAINNET_PRIVATE_KEY }}
+          NEXT_PUBLIC_HYDRO_COMPLIANCE: ${{ secrets.HYDRO_COMPLIANCE_ADDRESS }}
+          
+      - name: Verify system health
+        run: npx hardhat hydro:status --network polygon
+        env:
+          NEXT_PUBLIC_HYDRO_TLD_ADDRESS: ${{ secrets.HYDRO_TLD_ADDRESS }}
+          HYDRO_VALUATIONS_ADDRESS: ${{ secrets.HYDRO_VALUATIONS_ADDRESS }}
